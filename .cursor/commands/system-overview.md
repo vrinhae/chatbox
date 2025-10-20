@@ -1,0 +1,1 @@
+walk through a lifecycle and confirm the system architecture at each step

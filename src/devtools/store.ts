@@ -4,6 +4,7 @@ import * as defaults from './defaults'
 import * as openai from './openai-node'
 import { v4 as uuidv4 } from 'uuid';
 import { ThemeMode } from './theme';
+import { arrayMove } from '@dnd-kit/sortable';
 
 // ipc
 
@@ -151,6 +152,10 @@ export default function useStore() {
     const createEmptyChatSession = () => {
         createChatSession(createSession())
     }
+    const reorderChatSessions = (oldIndex: number, newIndex: number) => {
+        const reorderedSessions = arrayMove(chatSessions, oldIndex, newIndex)
+        setSessions(reorderedSessions)
+    }
 
     const setMessages = (session: Session, messages: Message[]) => {
         updateChatSession({
@@ -180,6 +185,7 @@ export default function useStore() {
         updateChatSession,
         deleteChatSession,
         createEmptyChatSession,
+        reorderChatSessions,
 
         currentSession,
         switchCurrentSession,

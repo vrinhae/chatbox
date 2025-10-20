@@ -22,6 +22,15 @@ import * as prompts from './prompts'
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import CleanWidnow from './CleanWindow';
 import { ThemeSwitcherProvider } from './theme/ThemeSwitcher';
+import {
+    DndContext,
+    closestCenter,
+    DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    SortableContext,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 
 const { useEffect, useState } = React
 
@@ -96,7 +105,7 @@ function Main() {
             store.settings.apiHost,
             prompts.nameConversation(session.messages.slice(0, 3)),
             (name) => {
-                name = name.replace(/['"“”]/g, '')
+                name = name.replace(/['"“"]/g, '')
                 session.name = name
                 store.updateChatSession(session)
             },
@@ -104,6 +113,16 @@ function Main() {
                 console.log(err)
             }
         )
+    }
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+
+        if (active.id !== over?.id) {
+            const oldIndex = store.chatSessions.findIndex(session => session.id === active.id);
+            const newIndex = store.chatSessions.findIndex(session => session.id === over?.id);
+            store.reorderChatSessions(oldIndex, newIndex);
+        }
     }
 
     const generate = async (session: Session, promptMsgs: Message[], targetMsg: Message) => {
@@ -175,42 +194,52 @@ function Main() {
 
                         <Divider />
 
-                        <MenuList
-                            sx={{
-                                width: '100%',
-                                // bgcolor: 'background.paper',
-                                position: 'relative',
-                                overflow: 'auto',
-                                // height: '30vh',
-                                height: '60vh',
-                                '& ul': { padding: 0 },
-                            }}
-                            className="scroll"
-                            subheader={
-                                <ListSubheader component="div">
-                                    CHAT
-                                </ListSubheader>
-                            }
+                        <DndContext
+                            collisionDetection={closestCenter}
+                            onDragEnd={handleDragEnd}
                         >
-                            {
-                                store.chatSessions.map((session, ix) => (
-                                    <SessionItem selected={store.currentSession.id === session.id}
-                                        session={session}
-                                        switchMe={() => {
-                                            store.switchCurrentSession(session)
-                                            document.getElementById('message-input')?.focus() // better way?
-                                        }}
-                                        deleteMe={() => store.deleteChatSession(session)}
-                                        copyMe={() => {
-                                            const newSession = createSession(session.name + ' Copyed')
-                                            newSession.messages = session.messages
-                                            store.createChatSession(newSession, ix)
-                                        }}
-                                        editMe={() => setConfigureChatConfig(session)}
-                                    />
-                                ))
-                            }
-                        </MenuList>
+                            <SortableContext
+                                items={store.chatSessions.map(session => session.id)}
+                                strategy={verticalListSortingStrategy}
+                            >
+                                <MenuList
+                                    sx={{
+                                        width: '100%',
+                                        // bgcolor: 'background.paper',
+                                        position: 'relative',
+                                        overflow: 'auto',
+                                        // height: '30vh',
+                                        height: '60vh',
+                                        '& ul': { padding: 0 },
+                                    }}
+                                    className="scroll"
+                                    subheader={
+                                        <ListSubheader component="div">
+                                            CHAT
+                                        </ListSubheader>
+                                    }
+                                >
+                                    {
+                                        store.chatSessions.map((session, ix) => (
+                                            <SessionItem selected={store.currentSession.id === session.id}
+                                                session={session}
+                                                switchMe={() => {
+                                                    store.switchCurrentSession(session)
+                                                    document.getElementById('message-input')?.focus() // better way?
+                                                }}
+                                                deleteMe={() => store.deleteChatSession(session)}
+                                                copyMe={() => {
+                                                    const newSession = createSession(session.name + ' Copyed')
+                                                    newSession.messages = session.messages
+                                                    store.createChatSession(newSession, ix)
+                                                }}
+                                                editMe={() => setConfigureChatConfig(session)}
+                                            />
+                                        ))
+                                    }
+                                </MenuList>
+                            </SortableContext>
+                        </DndContext>
 
                         <Divider />
 
