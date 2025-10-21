@@ -13,7 +13,14 @@ import CloseIcon from '@mui/icons-material/Close';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import StyledMenu from './StyledMenu';
+import {
+    useSortable,
+} from '@dnd-kit/sortable';
+import {
+    CSS,
+} from '@dnd-kit/utilities';
 
 const { useState } = React
 
@@ -30,6 +37,22 @@ export default function SessionItem(props: Props) {
     const { session, selected, switchMe, deleteMe, copyMe, editMe } = props
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
+    
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id: session.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         event.preventDefault()
         setAnchorEl(event.currentTarget);
@@ -43,9 +66,29 @@ export default function SessionItem(props: Props) {
             key={session.id}
             selected={selected}
             onClick={() => switchMe()}
+            ref={setNodeRef}
+            style={style}
+            sx={{
+                cursor: isDragging ? 'grabbing' : 'grab',
+                '&:hover': {
+                    cursor: 'grab',
+                },
+                '&:active': {
+                    cursor: 'grabbing',
+                },
+            }}
         >
-            <ListItemIcon>
-                <IconButton><ChatBubbleOutlineOutlinedIcon fontSize="small" /></IconButton>
+            <ListItemIcon
+                {...attributes}
+                {...listeners}
+                sx={{
+                    cursor: 'grab',
+                    '&:active': {
+                        cursor: 'grabbing',
+                    },
+                }}
+            >
+                <DragIndicatorIcon fontSize="small" sx={{ opacity: 0.5 }} />
             </ListItemIcon>
             <ListItemText>
                 <Typography variant="inherit" noWrap>
