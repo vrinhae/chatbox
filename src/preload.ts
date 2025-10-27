@@ -19,4 +19,10 @@ contextBridge.exposeInMainWorld('api', <ExposeInMainWindowAPI>{
 
         return () => ipcRenderer.off('native-theme-updated', callback);
     },
+
+    onNewChat: (callback) => {
+        ipcRenderer.on('new-chat', callback);
+
+        return () => ipcRenderer.off('new-chat', callback);
+    },
 });

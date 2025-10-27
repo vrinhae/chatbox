@@ -163,6 +163,29 @@ function Main() {
         document.getElementById('message-input')?.focus() // better way?
     }, [messageInput])
 
+    // Listen for IPC new-chat event
+    useEffect(() => {
+        const cleanup = api.onNewChat(() => {
+            store.createEmptyChatSession()
+            document.getElementById('message-input')?.focus()
+        })
+        return cleanup
+    }, [])
+
+    // Browser-level keyboard shortcut listener (fallback)
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            // Ctrl+N or Cmd+N
+            if ((event.ctrlKey || event.metaKey) && event.key === 'n') {
+                event.preventDefault()
+                store.createEmptyChatSession()
+                document.getElementById('message-input')?.focus()
+            }
+        }
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [store])
+
     return (
         <Box sx={{
             height: '100%',
@@ -251,7 +274,7 @@ function Main() {
                                 New Chat
                             </ListItemText>
                             <Typography variant="body2" color="text.secondary">
-                                {/* ⌘N */}
+                                ⌘N
                             </Typography>
                         </MenuItem>
                         <MenuItem onClick={() => {
